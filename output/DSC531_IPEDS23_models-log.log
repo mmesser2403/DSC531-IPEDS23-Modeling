@@ -1,0 +1,840 @@
+1    /* region: Generated preamble */
+2    /* Make sure the current directory is writable */
+3    data _null_;
+4        length rc 4;
+5        %let tworkloc="%sysfunc(getoption(work))";
+6        rc=dlgcdir(&tworkloc);
+7    run;
+NOTE: The current working directory is now 
+      "/opt/sas/viya/config/var/tmp/compsrv/default/3a251522-cf31-4222-ad86-be7c3072618c/SAS_work3C5600000157_sas-compute-server-590
+      b619b-e97d-4fad-ac06-8a8de2c52d44-88482".
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+8    
+9    /* Setup options */
+10   title;
+11   footnote;
+12   options validvarname=any;
+13   options validmemname=extend;
+14   options dtreset date number;
+15   options device=png;
+16   
+17   /* Setup macro variables */
+18   %let syscc=0;
+19   %let _clientapp = %nrquote(%nrstr(SAS Studio));
+20   %let _clientappabbrev = %nrquote(%nrstr(Studio));
+21   %let _clientappversion=2026.03;
+22   %let _clientversion=;
+23   %let _sasservername=&SYSHOSTNAME;
+24   %let _sashostname=&SYSHOSTNAME;
+25   %let _sasprogramfilehost=&SYSHOSTNAME;
+26   %let _clientuserid = %nrquote(%nrstr(mm7401@uncw.edu));
+27   %let _clientusername = %nrquote(%nrstr(mm7401@uncw.edu));
+28   %let clientmachine = %nrquote(%nrstr());
+29   %let _clientmachine = %nrquote(%nrstr());
+30   %let _clientmode = %nrquote(%nrstr(viya));
+31   %let sasworklocation="%sysfunc(getoption(work))/";
+32   filename _cwd &sasworklocation;
+33   data _null_;
+34       call symput('_sasworkingdir',pathname('_cwd'));
+35   run;
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+36   filename _cwd;
+NOTE: Fileref _CWD has been deassigned.
+37   %let _sasprogramfile = %nrquote(%nrstr(/export/viya/homes/mm7401@uncw.edu/Regression Project DSC 531/DSC531_IPEDS23_models
+37 ! .sas));
+38   %let _baseurl = %nrquote(%nrstr(https://vfl-041.engage.sas.com/SASStudio));
+39   %let _execenv = %nrquote(%nrstr(SASStudio));
+40   %symdel _dataout_mime_type _dataout_name _dataout_url _dataout_table / nowarn;
+41   %let _sasws_ = %bquote(%sysfunc(getoption(work)));
+42   %let _saswstemp_ = %bquote(%sysfunc(getoption(work)));
+43   
+44   /* Detect SAS/Graph and setup graph options */
+45   data _null_;
+46       length rc $255;
+47       call symput("graphinit","");
+48       call symput("graphterm","");
+49       rc=tslvl('sasxgopt','n');
+50       _error_=0;
+51       if (rc^=' ') then do;
+52           call symput("graphinit","goptions reset=all gsfname=_gsfname;");
+53           call symput("graphterm","goptions noaccessible;");
+54       end;
+55   run;
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+56   data _null_;
+57       length rc 4;
+58       rc=sysprod("PRODNUM002");
+59       if (rc^=1) then do;
+60           call symput("graphinit","");
+61           call symput("graphterm","");
+62       end;
+63   run;
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+64   
+65   /* Setup ODS destinations */
+66   ods _all_ close;
+67   %studio_results_directory;
+68   filename _htmlout "&_results_prefix_..html";
+69   filename _listout "&_results_prefix_..lst";
+70   filename _gsfname temp;
+71   filename _dataout "&_results_prefix_..dat";
+72   ods autonavigate off;
+73   ods graphics on;
+74   ods html5 (id=web) METATEXT='http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline'';
+74 ! img-src data: ;"' device=png gpath="&_saswstemp_" path="&_saswstemp_" encoding=utf8 file=_htmlout
+74 ! (title='Results:DSC531_IPEDS23_models .sas') style=Light2025 options(bitmap_mode='inline' outline='on' svg_mode='inline'
+74 ! css_prefix=".ods_&SYS_COMPUTE_JOB_ID" body_id="div_&SYS_COMPUTE_JOB_ID" );
+NOTE: Writing HTML5(WEB) Body file: _HTMLOUT
+75   ods listing file=_listout;
+76   &graphinit;
+77   %studio_show_only_notes_wrapper;
+NOTE: ODS statements in the SAS Studio environment may disable some output features.
+80   %studio_initialize_custom_output;
+81   /* endregion */
+82   
+83   libname IPEDS23 '~/IPEDS23';
+NOTE: Libref IPEDS23 was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: /export/viya/homes/mm7401@uncw.edu/IPEDS23
+84   options fmtsearch=(IPEDS23);
+85   
+86   proc python;
+87   submit
+NOTE: Python initialized.
+Python 3.12.12 (main, Nov 20 2026, 23:50:19) [GCC 11.5.0 20240719 (Red Hat 11.5.0-14)] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+>>> 
+87 !       ;
+88   import importlib
+89   missing = [p for p in ['pandas', 'numpy', 'sklearn', 'xgboost', 'matplotlib']
+90              if importlib.util.find_spec(p) is None]
+91   print('MISSING PYTHON PACKAGES:', missing if missing else 'none, all good')
+92   endsubmit;
+93   run;
+>>>
+MISSING PYTHON PACKAGES: none, all good
+>>> 
+NOTE: PROCEDURE PYTHON used (Total process time):
+      real time           1.95 seconds
+      cpu time            0.03 seconds
+      
+94   
+95   proc python;
+96   submit
+NOTE: Resuming Python state from previous PROC PYTHON invocation.
+96 !       ;
+97   # Setup
+98   
+99   import os, warnings
+100  import numpy as np, pandas as pd, matplotlib.pyplot as plt
+101  import xgboost
+102  from sklearn.compose import ColumnTransformer
+103  from sklearn.pipeline import Pipeline
+104  from sklearn.preprocessing import OneHotEncoder, StandardScaler, FunctionTransformer
+105  from sklearn.impute import SimpleImputer
+106  from sklearn.model_selection import (train_test_split, KFold, StratifiedKFold,
+107                                       GridSearchCV, RandomizedSearchCV)
+108  from sklearn.linear_model import LassoCV, Lasso, LogisticRegressionCV
+109  from sklearn.tree import DecisionTreeRegressor, DecisionTreeClassifier, plot_tree, export_text
+110  from sklearn.ensemble import RandomForestRegressor, RandomForestClassifier
+111  from xgboost import XGBRegressor, XGBClassifier
+112  from sklearn.metrics import (mean_squared_error, mean_absolute_error, r2_score, roc_auc_score,
+113                               accuracy_score, balanced_accuracy_score, confusion_matrix, log_loss)
+114  from sklearn.inspection import permutation_importance
+115  warnings.filterwarnings('ignore')
+116  import matplotlib
+117  matplotlib.use('Agg')
+118  pd.set_option('display.width', 200); pd.set_option('display.max_columns', 20)
+119  
+120  def show():
+121      SAS.pyplot(plt)
+122      plt.close('all')
+123  
+124  SEED = 42
+125  
+126  def xgb_shap(model, Xt):
+127      contrib = model.get_booster().predict(xgboost.DMatrix(Xt), pred_contribs=True)
+128      return contrib[:, :-1]
+129  
+130  def shap_plot(sv, Xt, max_display, title):
+131      order = np.argsort(np.abs(sv).mean(0))[::-1][:max_display]
+132      rng = np.random.default_rng(SEED)
+133      fig, ax = plt.subplots(figsize=(9, 0.45 * max_display + 1.5))
+134      for row, j in enumerate(order[::-1]):
+135          x = Xt.iloc[:, j]
+136          col = x.rank(pct=True)
+137          y = row + rng.uniform(-0.3, 0.3, len(x))
+138          miss = x.isna().values
+139          ax.scatter(sv[miss, j], y[miss], c='lightgray', s=8)
+140          sc = ax.scatter(sv[~miss, j], y[~miss], c=col[~miss], cmap='coolwarm', s=8, vmin=0, vmax=1)
+141      ax.set_yticks(range(len(order))); ax.set_yticklabels(Xt.columns[order[::-1]])
+142      ax.axvline(0, c='gray', lw=0.8)
+143      ax.set_xlabel('SHAP value (push on prediction)'); ax.set_title(title)
+144      cb = fig.colorbar(sc, ax=ax); cb.set_ticks([0, 1]); cb.set_ticklabels(['Low', 'High']); cb.set_label('Feature value')
+145      plt.tight_layout(); show()
+146  
+147  # Load and merge data
+148  try:
+149      DATA_DIR = SAS.sasfnc('pathname', 'IPEDS23')
+150  except Exception:
+151      DATA_DIR = ''
+152  if not DATA_DIR or not os.path.isdir(DATA_DIR):
+153      DATA_DIR = os.path.expanduser('~/IPEDS23')
+154  print('Reading IPEDS23 from', DATA_DIR)
+155  
+156  def rd(name):
+157      df = pd.read_sas(os.path.join(DATA_DIR, name + '.sas7bdat'), encoding='latin1')
+158      df.columns = [c.upper() for c in df.columns]
+159      return df
+160  
+161  base = rd('hd23')
+162  tables = {
+163      'adm23': rd('adm23'), 'drvadm23': rd('drvadm23'), 'degratio23': rd('degratio23'),
+164      'drvhr23': rd('drvhr23'), 'ef23d': rd('ef23d'), 'financial': rd('financial'),
+165      'grads23': rd('grads23'), 'headcount23': rd('headcount23'), 'ic2023': rd('ic2023'),
+166      'pell23': rd('pell23').groupby('UNITID', as_index=False).PELLRATIO.mean(),
+167      'sfa23p': rd('sfa23p'), 'ipeds22data': rd('ipeds22data'),
+168  }
+169  source = {c: 'hd23' for c in base.columns}
+170  ipeds = base
+171  for name, df in tables.items():
+172      df = df.drop(columns=[c for c in df.columns if c != 'UNITID' and c in ipeds.columns])
+173      for c in df.columns:
+174          source.setdefault(c, name)
+175      ipeds = ipeds.merge(df, on='UNITID', how='left')
+176  
+177  print(ipeds.shape)
+178  print(ipeds.CONTROL.value_counts().rename({1: 'Public', 2: 'Private nonprofit'}))
+179  print('Schools with GBA6RTT:', ipeds.GBA6RTT.notna().sum())
+180  
+181  # Variable roles and leakage
+182  
+183  ID     = ['UNITID', 'INSTNM', 'CITY', 'ZIP', 'STATE']
+184  TEXT   = ['PUBLICPRIVATE', 'HIGHESTOFFER', 'BASICCARNEGIE', 'ENROLLCARNEGIE', 'BEAREGION', 'REGION']
+185  REDUND = ['FIPS', 'CONFNO1', 'CONFNO2', 'CONFNO3', 'CONFNO4']
+186  SPLIT  = ['ADMSSNM','ADMSSNW','APPLCNM','APPLCNW','ENRLM','ENRLW','ENRLFTM','ENRLFTW','ENRLPTM','ENRLPTW',
+187            'DVADM02','DVADM03','DVADM05','DVADM06','DVADM08','DVADM09','DVADM11','DVADM12','EFYTOTLM','EFYTOTLW']
+188  LEAK_GRAD = ['GBA6RTT', 'GBA6RTM', 'GBA6RTW', 'GRRTTOT', 'GRRTM', 'GRRTW', 'PGGRRTT']
+189  LEAK_CTRL = ['CONTROL', 'PUBLICPRIVATE', 'CNTLAFFI', 'PUBPRIME', 'PUBSECON', 'RELAFFIL',
+190               'TUITVARY', 'TUITVRY1', 'TUITVRY2', 'TUITVRY3']
+191  IC_NUMERIC = ['ROOMCAP', 'MEALSWK', 'ROOMAMT', 'BOARDAMT', 'RMBRDAMT', 'APPLFEEU', 'APPLFEEG', 'DISABPCT']
+192  
+193  def candidate_vars(exclude):
+194      drop = set(ID + TEXT + REDUND + SPLIT + exclude)
+195      cols = [c for c in ipeds.columns if c not in drop and ipeds[c].nunique(dropna=False) > 1]
+196      nom = [c for c in cols if (source[c] in ('hd23', 'ic2023') and c not in IC_NUMERIC)
+197             or c.startswith('ADMCON') or c == 'OBEREG']
+198      cont = [c for c in cols if c not in nom]
+199      return nom, cont
+200  
+201  # Quick leakage screen
+202  
+203  y_pub = (ipeds.CONTROL == 1).astype(int)
+204  from sklearn.model_selection import cross_val_score
+205  screen = []
+206  for c in [c for c in ipeds.columns if c not in ID + ['CONTROL']]:
+207      x = ipeds[c]
+208      if not pd.api.types.is_numeric_dtype(x):
+209          x = x.astype('category').cat.codes.astype(float)
+210      auc = cross_val_score(DecisionTreeClassifier(max_depth=3, random_state=SEED),
+211                            x.fillna(-999).to_frame(), y_pub, cv=5, scoring='roc_auc').mean()
+212      screen.append((c, source[c], round(auc, 3)))
+213  screen = pd.DataFrame(screen, columns=['variable', 'table', 'single_var_auc']).sort_values('single_var_auc', ascending=False)
+214  print(screen.head(12))
+215  
+216  # Shared preprocessing
+217  
+218  def slog(x): return np.sign(x) * np.log1p(np.abs(x))
+219  
+220  def onehot():
+221      return Pipeline([('imp', SimpleImputer(strategy='constant', fill_value=-9)),
+222                       ('oh', OneHotEncoder(handle_unknown='infrequent_if_exist', min_frequency=10, sparse_output=False))])
+223  
+224  def linear_pre(nom, cont, Xtr):
+225      skew = Xtr[cont].skew().abs()
+226      logc = [c for c in cont if skew[c] > 2]
+227      lin  = [c for c in cont if c not in logc]
+228      return ColumnTransformer([
+229          ('nom', onehot(), nom),
+230          ('log', Pipeline([('log', FunctionTransformer(slog, feature_names_out='one-to-one')),
+231                            ('imp', SimpleImputer(strategy='median', add_indicator=True)),
+232                            ('sc', StandardScaler())]), logc),
+233          ('lin', Pipeline([('imp', SimpleImputer(strategy='median', add_indicator=True)),
+234                            ('sc', StandardScaler())]), lin)], verbose_feature_names_out=False)
+235  
+236  def tree_pre(nom, cont):
+237      return ColumnTransformer([('nom', onehot(), nom), ('num', 'passthrough', cont)],
+238                               verbose_feature_names_out=False)
+239  
+240  def base_var(feature, originals):
+241      f = feature.replace('missingindicator_', '')
+242      for o in sorted(originals, key=len, reverse=True):
+243          if f == o or f.startswith(o + '_'):
+244              return o
+245      return f
+246  
+247  # Part 1: Graduation rate (GBA6RTT)
+248  
+249  d1 = ipeds[ipeds.GBA6RTT.notna()].reset_index(drop=True)
+250  nom1, cont1 = candidate_vars(LEAK_GRAD)
+251  X1, y1 = d1[nom1 + cont1], d1.GBA6RTT
+252  X1tr, X1te, y1tr, y1te = train_test_split(X1, y1, test_size=0.3, random_state=SEED)
+253  cv1 = KFold(5, shuffle=True, random_state=SEED)
+254  print(f'{len(nom1)} nominal + {len(cont1)} continuous candidates; train {len(X1tr)}, test {len(X1te)}')
+255  print(y1.describe().round(1))
+256  
+257  res1, mods1 = {}, {}
+258  def eval_reg(name, est, cv_rmse):
+259      p_tr, p_te = est.predict(X1tr), est.predict(X1te)
+260      res1[name] = {'CV RMSE': cv_rmse, 'Test RMSE': mean_squared_error(y1te, p_te) ** .5,
+261                    'Test MAE': mean_absolute_error(y1te, p_te), 'Train R2': r2_score(y1tr, p_tr),
+262                    'Test R2': r2_score(y1te, p_te)}
+263      res1[name]['R2 gap'] = res1[name]['Train R2'] - res1[name]['Test R2']
+264      mods1[name] = est
+265      return pd.Series(res1[name]).round(3)
+266  
+267  # LASSO linear regression
+268  
+269  pre_l1 = linear_pre(nom1, cont1, X1tr)
+270  lcv = Pipeline([('pre', pre_l1), ('m', LassoCV(cv=cv1, alphas=60, max_iter=20000, random_state=SEED))]).fit(X1tr, y1tr)
+271  mse = lcv[-1].mse_path_.mean(1); se = lcv[-1].mse_path_.std(1) / np.sqrt(cv1.n_splits)
+272  i_min = mse.argmin()
+273  alpha_1se = lcv[-1].alphas_[(mse <= mse[i_min] + se[i_min])].max()
+274  lasso = Pipeline([('pre', linear_pre(nom1, cont1, X1tr)), ('m', Lasso(alpha=alpha_1se, max_iter=20000))]).fit(X1tr, y1tr)
+275  cv_rmse = np.sqrt(mse[lcv[-1].alphas_ == alpha_1se][0])
+276  print(f'alpha (min CV) = {lcv[-1].alpha_:.3f}, alpha (1-SE) = {alpha_1se:.3f}')
+277  print('non-zero coefficients:', (lasso[-1].coef_ != 0).sum(), 'of', len(lasso[-1].coef_))
+278  print(eval_reg('LASSO', lasso, cv_rmse))
+279  
+280  # Regression tree
+281  
+282  tree1 = GridSearchCV(Pipeline([('pre', tree_pre(nom1, cont1)), ('m', DecisionTreeRegressor(random_state=SEED))]),
+283                       {'m__max_depth': [3, 4, 5, 6, 8], 'm__min_samples_leaf': [10, 20, 40]},
+284                       cv=cv1, scoring='neg_root_mean_squared_error').fit(X1tr, y1tr)
+285  print(tree1.best_params_)
+286  print(eval_reg('Regression tree', tree1.best_estimator_, -tree1.best_score_))
+287  
+288  t = tree1.best_estimator_
+289  plt.figure(figsize=(20, 8))
+290  plot_tree(t[-1], feature_names=list(t[0].get_feature_names_out()), max_depth=2, filled=True,
+291            impurity=False, fontsize=9, precision=1)
+292  plt.title('Regression tree, top 3 levels'); show()
+293  
+294  # Random forest
+295  
+296  rf1 = RandomizedSearchCV(Pipeline([('pre', tree_pre(nom1, cont1)),
+297                                     ('m', RandomForestRegressor(n_estimators=400, random_state=SEED, n_jobs=-1))]),
+298                           {'m__max_features': [0.1, 0.2, 0.33, 0.5], 'm__min_samples_leaf': [1, 3, 5, 10],
+299                            'm__max_depth': [None, 10, 20]},
+300                           n_iter=12, cv=cv1, scoring='neg_root_mean_squared_error', random_state=SEED).fit(X1tr, y1tr)
+301  print(rf1.best_params_)
+302  print(eval_reg('Random forest', rf1.best_estimator_, -rf1.best_score_))
+303  
+304  # XGBoost
+305  
+306  xgb1 = RandomizedSearchCV(Pipeline([('pre', tree_pre(nom1, cont1)),
+307                                      ('m', XGBRegressor(random_state=SEED, n_jobs=-1, tree_method='hist'))]),
+308                            {'m__n_estimators': [300, 500, 800], 'm__learning_rate': [0.02, 0.05],
+309                             'm__max_depth': [2, 3, 4], 'm__subsample': [0.7, 0.85],
+310                             'm__colsample_bytree': [0.3, 0.5], 'm__min_child_weight': [10, 20, 40],
+311                             'm__reg_lambda': [5, 10, 20], 'm__reg_alpha': [1, 5, 10]},
+312                            n_iter=25, cv=cv1, scoring='neg_root_mean_squared_error', random_state=SEED).fit(X1tr, y1tr)
+313  print(xgb1.best_params_)
+314  print(eval_reg('XGBoost', xgb1.best_estimator_, -xgb1.best_score_))
+315  
+316  # Performance comparison
+317  
+318  baseline = mean_squared_error(y1te, np.full(len(y1te), y1tr.mean())) ** .5
+319  perf1 = pd.DataFrame(res1).T.round(3)
+320  print(f'Baseline (predict the training mean): test RMSE = {baseline:.2f}')
+321  print(perf1)
+322  
+323  fig, ax = plt.subplots(1, 2, figsize=(12, 4))
+324  perf1[['CV RMSE', 'Test RMSE', 'Test MAE']].plot.bar(ax=ax[0], rot=0, title='Error (percentage points, lower is better)')
+325  ax[0].axhline(baseline, ls='--', c='gray', label='mean-only baseline'); ax[0].legend()
+326  perf1[['Train R2', 'Test R2']].plot.bar(ax=ax[1], rot=0, title='R²: train vs test')
+327  plt.tight_layout(); show()
+328  
+329  # Important variables
+330  
+331  imp1 = {}
+332  for name, est in mods1.items():
+333      pi = permutation_importance(est, X1te, y1te, n_repeats=5, random_state=SEED,
+334                                  scoring='neg_root_mean_squared_error', n_jobs=-1)
+335      imp1[name] = pd.Series(pi.importances_mean, index=X1te.columns)
+336  imp1 = pd.DataFrame(imp1)
+337  imp1['mean rank'] = imp1.rank(ascending=False).mean(axis=1)
+338  imp1['table'] = [source[c] for c in imp1.index]
+339  top1 = imp1.sort_values('mean rank').head(15)
+340  print(top1.round(2))
+341  
+342  top1.drop(columns=['mean rank', 'table']).iloc[::-1].plot.barh(figsize=(9, 7))
+343  plt.xlabel('Increase in test RMSE when shuffled (points)'); plt.title('Permutation importance, top 15 by average rank')
+344  plt.tight_layout(); show()
+345  
+346  # Direction of effects
+347  
+348  names = lasso[0].get_feature_names_out()
+349  coef1 = pd.Series(lasso[-1].coef_, index=names)
+350  coef1 = coef1[coef1 != 0].sort_values(key=abs, ascending=False)
+351  print(coef1.head(25).round(2).to_frame('coef (pts per SD)'))
+352  
+353  xg = xgb1.best_estimator_
+354  Xt = pd.DataFrame(xg[0].transform(X1te), columns=xg[0].get_feature_names_out())
+355  sv = xgb_shap(xg[-1], Xt)
+356  shap_plot(sv, Xt, 15, 'XGBoost SHAP, graduation rate')
+357  
+358  # Part 2: Public vs. Private control
+359  
+360  nom2, cont2 = candidate_vars(LEAK_CTRL)
+361  X2, y2 = ipeds[nom2 + cont2], (ipeds.CONTROL == 1).astype(int)
+362  X2tr, X2te, y2tr, y2te = train_test_split(X2, y2, test_size=0.3, random_state=SEED, stratify=y2)
+363  cv2 = StratifiedKFold(5, shuffle=True, random_state=SEED)
+364  print(f'{len(nom2)} nominal + {len(cont2)} continuous candidates; train {len(X2tr)}, test {len(X2te)}')
+365  
+366  res2, mods2 = {}, {}
+367  def eval_clf(name, est, cv_auc, Xte=None, yte=None, Xtr=None, ytr=None, store=None):
+368      Xte = X2te if Xte is None else Xte; yte = y2te if yte is None else yte
+369      Xtr = X2tr if Xtr is None else Xtr; ytr = y2tr if ytr is None else ytr
+370      store = res2 if store is None else store
+371      p, ptr = est.predict_proba(Xte)[:, 1], est.predict_proba(Xtr)[:, 1]
+372      tn, fp, fn, tp = confusion_matrix(yte, p > .5).ravel()
+373      store[name] = {'CV AUC': cv_auc, 'Train AUC': roc_auc_score(ytr, ptr), 'Test AUC': roc_auc_score(yte, p),
+374                     'Accuracy': accuracy_score(yte, p > .5), 'Balanced acc': balanced_accuracy_score(yte, p > .5),
+375                     'Sensitivity (public)': tp / (tp + fn), 'Specificity (private)': tn / (tn + fp),
+376                     'Log loss': log_loss(yte, p)}
+377      if store is res2: mods2[name] = est
+378      return pd.Series(store[name]).round(3)
+379  
+380  # Part 2 models
+381  
+382  logit = Pipeline([('pre', linear_pre(nom2, cont2, X2tr)),
+383                    ('m', LogisticRegressionCV(Cs=15, cv=cv2, l1_ratios=(1,), solver='liblinear',
+384                                               scoring='roc_auc', max_iter=2000, random_state=SEED))]).fit(X2tr, y2tr)
+385  print('non-zero coefficients:', (logit[-1].coef_ != 0).sum())
+386  print(eval_clf('L1 logistic', logit, logit[-1].scores_[1].mean(0).max()))
+387  
+388  tree2 = GridSearchCV(Pipeline([('pre', tree_pre(nom2, cont2)), ('m', DecisionTreeClassifier(random_state=SEED))]),
+389                       {'m__max_depth': [2, 3, 4, 5, 6], 'm__min_samples_leaf': [10, 20, 40]},
+390                       cv=cv2, scoring='roc_auc').fit(X2tr, y2tr)
+391  print(tree2.best_params_)
+392  print(eval_clf('Classification tree', tree2.best_estimator_, tree2.best_score_))
+393  
+394  rf2 = RandomizedSearchCV(Pipeline([('pre', tree_pre(nom2, cont2)),
+395                                     ('m', RandomForestClassifier(n_estimators=400, random_state=SEED, n_jobs=-1))]),
+396                           {'m__max_features': [0.05, 0.1, 0.2, 0.33], 'm__min_samples_leaf': [1, 3, 5, 10]},
+397                           n_iter=10, cv=cv2, scoring='roc_auc', random_state=SEED).fit(X2tr, y2tr)
+398  print(rf2.best_params_)
+399  print(eval_clf('Random forest', rf2.best_estimator_, rf2.best_score_))
+400  
+401  xgb_space = {'m__n_estimators': [200, 400, 600], 'm__learning_rate': [0.02, 0.05, 0.1], 'm__max_depth': [2, 3, 4],
+402               'm__subsample': [0.7, 0.85], 'm__colsample_bytree': [0.3, 0.5], 'm__min_child_weight': [5, 10, 20],
+403               'm__reg_lambda': [5, 10, 20], 'm__reg_alpha': [0, 1, 5]}
+404  xgb2 = RandomizedSearchCV(Pipeline([('pre', tree_pre(nom2, cont2)),
+405                                      ('m', XGBClassifier(random_state=SEED, n_jobs=1, eval_metric='logloss'))]),
+406                            xgb_space, n_iter=20, cv=cv2, scoring='roc_auc', random_state=SEED, n_jobs=-1).fit(X2tr, y2tr)
+407  print(xgb2.best_params_)
+408  print(eval_clf('XGBoost', xgb2.best_estimator_, xgb2.best_score_))
+409  
+410  # Performance comparison
+411  
+412  perf2 = pd.DataFrame(res2).T.round(3)
+413  print(perf2)
+414  
+415  # Important variables and direction
+416  
+417  imp2 = {}
+418  for name, est in mods2.items():
+419      pi = permutation_importance(est, X2te, y2te, n_repeats=5, random_state=SEED, scoring='roc_auc', n_jobs=-1)
+420      imp2[name] = pd.Series(pi.importances_mean, index=X2te.columns)
+421  imp2 = pd.DataFrame(imp2)
+422  imp2['mean rank'] = imp2.rank(ascending=False).mean(axis=1)
+423  imp2['table'] = [source[c] for c in imp2.index]
+424  print(imp2.sort_values('mean rank').head(12).round(4))
+425  
+426  coef2 = pd.Series(logit[-1].coef_[0], index=logit[0].get_feature_names_out())
+427  coef2 = coef2[coef2 != 0].sort_values(key=abs, ascending=False)
+428  out = coef2.head(15).to_frame('log-odds per SD')
+429  out['odds ratio'] = np.exp(out['log-odds per SD'])
+430  print(out.round(2))
+431  
+432  t2 = tree2.best_estimator_
+433  print(export_text(t2[-1], feature_names=list(t2[0].get_feature_names_out()), max_depth=3))
+434  
+435  xg2 = xgb2.best_estimator_
+436  Xt2 = pd.DataFrame(xg2[0].transform(X2te), columns=xg2[0].get_feature_names_out())
+437  sv2 = xgb_shap(xg2[-1], Xt2)
+438  shap_plot(sv2, Xt2, 12, 'XGBoost SHAP, log-odds of public')
+439  
+440  # Sensitivity check: no financial variables
+441  
+442  MONEY = [c for c in ipeds.columns if source[c] == 'financial'] + ['TUITFEES22_23', 'UAGRNTA']
+443  nom3, cont3 = candidate_vars(LEAK_CTRL + MONEY)
+444  X3tr, X3te = X2tr[nom3 + cont3], X2te[nom3 + cont3]
+445  res3 = {}
+446  lg3 = Pipeline([('pre', linear_pre(nom3, cont3, X3tr)),
+447                  ('m', LogisticRegressionCV(Cs=15, cv=cv2, l1_ratios=(1,), solver='liblinear',
+448                                             scoring='roc_auc', max_iter=2000, random_state=SEED))]).fit(X3tr, y2tr)
+449  eval_clf('L1 logistic (no money)', lg3, lg3[-1].scores_[1].mean(0).max(), X3te, y2te, X3tr, y2tr, res3)
+450  tr3 = GridSearchCV(Pipeline([('pre', tree_pre(nom3, cont3)), ('m', DecisionTreeClassifier(random_state=SEED))]),
+451                     {'m__max_depth': [2, 3, 4, 5, 6], 'm__min_samples_leaf': [10, 20, 40]},
+452                     cv=cv2, scoring='roc_auc').fit(X3tr, y2tr)
+453  eval_clf('Tree (no money)', tr3.best_estimator_, tr3.best_score_, X3te, y2te, X3tr, y2tr, res3)
+454  xg3 = RandomizedSearchCV(Pipeline([('pre', tree_pre(nom3, cont3)),
+455                                     ('m', XGBClassifier(random_state=SEED, n_jobs=1, eval_metric='logloss'))]),
+456                           xgb_space, n_iter=20, cv=cv2, scoring='roc_auc', random_state=SEED, n_jobs=-1).fit(X3tr, y2tr)
+457  eval_clf('XGBoost (no money)', xg3.best_estimator_, xg3.best_score_, X3te, y2te, X3tr, y2tr, res3)
+458  print(pd.DataFrame(res3).T.round(3))
+459  
+460  pi3 = permutation_importance(xg3.best_estimator_, X3te, y2te, n_repeats=5, random_state=SEED, scoring='roc_auc', n_jobs=-1)
+461  print(pd.Series(pi3.importances_mean, index=X3te.columns).sort_values(ascending=False).head(10).round(4).to_frame('XGB (no
+461! money) importance'))
+462  endsubmit;
+463  run;
+464  data _null_; declare odsout obj();
+464! obj.image(file:"/opt/sas/viya/config/var/tmp/compsrv/default/3a251522-cf31-4222-ad86-be7c3072618c/SAS_work3C5600000157_sas-comp
+464! ute-server-590b619b-e97d-4fad-ac06-8a8de2c52d44-88482/matplot.svg");run;
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+465  data _null_; rc=filename('_delplot',
+465! '/opt/sas/viya/config/var/tmp/compsrv/default/3a251522-cf31-4222-ad86-be7c3072618c/SAS_work3C5600000157_sas-compute-server-590b
+465! 619b-e97d-4fad-ac06-8a8de2c52d44-88482/matplot.svg'); if rc = 0 and fexist('_delplot') then do;    rc = fdelete('_delplot');
+465!  end;run;
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+466  data _null_; declare odsout obj();
+466! obj.image(file:"/opt/sas/viya/config/var/tmp/compsrv/default/3a251522-cf31-4222-ad86-be7c3072618c/SAS_work3C5600000157_sas-comp
+466! ute-server-590b619b-e97d-4fad-ac06-8a8de2c52d44-88482/matplot.svg");run;
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+467  data _null_; rc=filename('_delplot',
+467! '/opt/sas/viya/config/var/tmp/compsrv/default/3a251522-cf31-4222-ad86-be7c3072618c/SAS_work3C5600000157_sas-compute-server-590b
+467! 619b-e97d-4fad-ac06-8a8de2c52d44-88482/matplot.svg'); if rc = 0 and fexist('_delplot') then do;    rc = fdelete('_delplot');
+467!  end;run;
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+468  data _null_; declare odsout obj();
+468! obj.image(file:"/opt/sas/viya/config/var/tmp/compsrv/default/3a251522-cf31-4222-ad86-be7c3072618c/SAS_work3C5600000157_sas-comp
+468! ute-server-590b619b-e97d-4fad-ac06-8a8de2c52d44-88482/matplot.svg");run;
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+469  data _null_; rc=filename('_delplot',
+469! '/opt/sas/viya/config/var/tmp/compsrv/default/3a251522-cf31-4222-ad86-be7c3072618c/SAS_work3C5600000157_sas-compute-server-590b
+469! 619b-e97d-4fad-ac06-8a8de2c52d44-88482/matplot.svg'); if rc = 0 and fexist('_delplot') then do;    rc = fdelete('_delplot');
+469!  end;run;
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+470  data _null_; declare odsout obj();
+470! obj.image(file:"/opt/sas/viya/config/var/tmp/compsrv/default/3a251522-cf31-4222-ad86-be7c3072618c/SAS_work3C5600000157_sas-comp
+470! ute-server-590b619b-e97d-4fad-ac06-8a8de2c52d44-88482/matplot.svg");run;
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+471  data _null_; rc=filename('_delplot',
+471! '/opt/sas/viya/config/var/tmp/compsrv/default/3a251522-cf31-4222-ad86-be7c3072618c/SAS_work3C5600000157_sas-compute-server-590b
+471! 619b-e97d-4fad-ac06-8a8de2c52d44-88482/matplot.svg'); if rc = 0 and fexist('_delplot') then do;    rc = fdelete('_delplot');
+471!  end;run;
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+472  data _null_; declare odsout obj();
+472! obj.image(file:"/opt/sas/viya/config/var/tmp/compsrv/default/3a251522-cf31-4222-ad86-be7c3072618c/SAS_work3C5600000157_sas-comp
+472! ute-server-590b619b-e97d-4fad-ac06-8a8de2c52d44-88482/matplot.svg");run;
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+473  data _null_; rc=filename('_delplot',
+473! '/opt/sas/viya/config/var/tmp/compsrv/default/3a251522-cf31-4222-ad86-be7c3072618c/SAS_work3C5600000157_sas-compute-server-590b
+473! 619b-e97d-4fad-ac06-8a8de2c52d44-88482/matplot.svg'); if rc = 0 and fexist('_delplot') then do;    rc = fdelete('_delplot');
+473!  end;run;
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+>>>
+Reading IPEDS23 from /export/viya/homes/mm7401@uncw.edu/IPEDS23
+(2424, 256)
+CONTROL
+Private nonprofit    1608
+Public                816
+Name: count, dtype: int64
+Schools with GBA6RTT: 1843
+          variable        table  single_var_auc
+107       PUBSECON       ic2023           1.000
+106       PUBPRIME       ic2023           1.000
+105       CNTLAFFI       ic2023           1.000
+190       TUITVARY       ic2023           0.955
+193       TUITVRY3       ic2023           0.955
+244  PUBLICPRIVATE  ipeds22data           0.954
+192       TUITVRY2       ic2023           0.947
+74        F1GVGCPC    financial           0.891
+236  TUITFEES22_23  ipeds22data           0.856
+92           UNDUP  headcount23           0.841
+73        F1TUFEPC    financial           0.832
+232        UAGRNTA       sfa23p           0.821
+144 nominal + 69 continuous candidates; train 1290, test 553
+count    1843.0
+mean       52.6
+std        22.1
+min         0.0
+25%        39.0
+50%        54.0
+75%        68.0
+max       100.0
+Name: GBA6RTT, dtype: float64
+alpha (min CV) = 0.128, alpha (1-SE) = 0.739
+non-zero coefficients: 44 of 564
+CV RMSE      13.609
+Test RMSE    15.180
+Test MAE     10.304
+Train R2      0.641
+Test R2       0.571
+R2 gap        0.070
+dtype: float64
+{'m__max_depth': 6, 'm__min_samples_leaf': 40}
+CV RMSE      14.824
+Test RMSE    16.605
+Test MAE     11.496
+Train R2      0.640
+Test R2       0.487
+R2 gap        0.153
+dtype: float64
+{'m__min_samples_leaf': 3, 'm__max_features': 0.2, 'm__max_depth': 20}
+CV RMSE      12.722
+Test RMSE    14.042
+Test MAE      9.182
+Train R2      0.908
+Test R2       0.633
+R2 gap        0.275
+dtype: float64
+{'m__subsample': 0.85, 'm__reg_lambda': 5, 'm__reg_alpha': 1, 'm__n_estimators': 800, 'm__min_child_weight': 40, 'm__max_depth': 3, 
+'m__learning_rate': 0.02, 'm__colsample_bytree': 0.3}
+CV RMSE      12.252
+Test RMSE    13.921
+Test MAE      9.201
+Train R2      0.853
+Test R2       0.640
+R2 gap        0.214
+dtype: float64
+Baseline (predict the training mean): test RMSE = 23.20
+                 CV RMSE  Test RMSE  Test MAE  Train R2  Test R2  R2 gap
+LASSO             13.609     15.180    10.304     0.641    0.571   0.070
+Regression tree   14.824     16.605    11.496     0.640    0.487   0.153
+Random forest     12.722     14.042     9.182     0.908    0.633   0.275
+XGBoost           12.252     13.921     9.201     0.853    0.640   0.214
+               LASSO  Regression tree  Random forest  XGBoost  mean rank        table
+PELLRATIO       1.11             1.76           0.85     1.02       1.50       pell23
+TUITFEES22_23   0.76             0.07           0.28     0.44       5.25  ipeds22data
+ROOMCAP         0.22             0.08           0.13     0.26       8.25       ic2023
+ACTCM50         0.04             3.45           0.26     0.19       9.50        adm23
+F1GVGCPC        0.22             0.16           0.09     0.22      10.00    financial
+SALTOTL         0.05             0.24           0.13     0.38      10.75      drvhr23
+ADMCON11        0.08             0.04           0.06     0.19      15.75        adm23
+DVADM04         0.00             1.90           0.13     0.07      16.50     drvadm23
+SATMT25         0.19             0.62           0.10     0.02      19.50        adm23
+F1SWPBSP        0.03             0.19           0.02     0.03      33.00    financial
+F1CORREV        0.88             0.00           0.09     0.12      36.62    financial
+UAGRNTA         0.08             0.00           0.10     0.25      37.38       sfa23p
+ACTCM75         0.10             0.00           0.12     0.13      38.12        adm23
+F1INSTFT        0.00             0.21           0.19     0.06      39.12    financial
+ENRLFT          0.20             0.00           0.09     0.06      40.62        adm23
+                           coef (pts per SD)
+PELLRATIO                              -3.62
+F1CORREV                                3.11
+TUITFEES22_23                           2.79
+ROOMCAP                                 1.99
+ENRLFT                                  1.66
+missingindicator_BACRATIO              -1.63
+missingindicator_ADMSSN                -1.57
+F1GVGCPC                               -1.52
+FTRATIO                                 1.40
+STUFACR                                -1.24
+SATMT25                                 1.23
+ACTCM75                                 0.99
+ADMCON11_1.0                            0.92
+SFTEINST                                0.81
+SATVR75                                 0.69
+F1SWSTSP                                0.69
+DVADM01                                -0.67
+TRNRATIO                               -0.67
+missingindicator_ACTNUM                -0.64
+RMBRDAMT                                0.60
+UG1STRATIO                             -0.57
+UAGRNTA                                 0.53
+missingindicator_UAGRNTA                0.53
+ACTCM50                                 0.51
+F1SWPBSP                                0.44
+135 nominal + 76 continuous candidates; train 1696, test 728
+non-zero coefficients: 55
+CV AUC                   0.998
+Train AUC                1.000
+Test AUC                 0.998
+Accuracy                 0.977
+Balanced acc             0.973
+Sensitivity (public)     0.963
+Specificity (private)    0.983
+Log loss                 0.055
+dtype: float64
+{'m__max_depth': 6, 'm__min_samples_leaf': 40}
+CV AUC                   0.971
+Train AUC                0.990
+Test AUC                 0.975
+Accuracy                 0.940
+Balanced acc             0.928
+Sensitivity (public)     0.894
+Specificity (private)    0.963
+Log loss                 0.372
+dtype: float64
+{'m__min_samples_leaf': 1, 'm__max_features': 0.2}
+CV AUC                   0.998
+Train AUC                1.000
+Test AUC                 0.997
+Accuracy                 0.978
+Balanced acc             0.969
+Sensitivity (public)     0.943
+Specificity (private)    0.996
+Log loss                 0.090
+dtype: float64
+{'m__subsample': 0.85, 'm__reg_lambda': 10, 'm__reg_alpha': 1, 'm__n_estimators': 600, 'm__min_child_weight': 10, 'm__max_depth': 
+4, 'm__learning_rate': 0.1, 'm__colsample_bytree': 0.5}
+CV AUC                   0.998
+Train AUC                1.000
+Test AUC                 0.999
+Accuracy                 0.975
+Balanced acc             0.969
+Sensitivity (public)     0.951
+Specificity (private)    0.988
+Log loss                 0.054
+dtype: float64
+                     CV AUC  Train AUC  Test AUC  Accuracy  Balanced acc  Sensitivity (public)  Specificity (private)  Log loss
+L1 logistic           0.998       1.00     0.998     0.977         0.973                 0.963                  0.983     0.055
+Classification tree   0.971       0.99     0.975     0.940         0.928                 0.894                  0.963     0.372
+Random forest         0.998       1.00     0.997     0.978         0.969                 0.943                  0.996     0.090
+XGBoost               0.998       1.00     0.999     0.975         0.969                 0.951                  0.988     0.054
+               L1 logistic  Classification tree  Random forest  XGBoost  mean rank        table
+TUITFEES22_23       0.0189               0.1781         0.0056   0.0089      1.500  ipeds22data
+F1TUFEPC            0.0243               0.0035         0.0056   0.0055      3.000    financial
+UNDUP               0.0022               0.0214         0.0009   0.0005      5.500  headcount23
+SALTOTL             0.0018               0.0005         0.0007   0.0015      6.750      drvhr23
+F1SWPBSP            0.0005               0.0053         0.0003   0.0009      8.000    financial
+F1PGGCPC            0.0072               0.0000         0.0018   0.0031     30.500    financial
+F1SYSTYP            0.0021               0.0000         0.0049   0.0008     31.500         hd23
+F1CORREV            0.0000               0.0014         0.0004   0.0001     35.875    financial
+SFTEINST            0.0000               0.0055         0.0002   0.0002     36.625      drvhr23
+F1SWRSRP            0.0001               0.0000         0.0002   0.0002     37.625    financial
+VET4                0.0001               0.0000         0.0001   0.0002     41.000       ic2023
+UAGRNTP             0.0004               0.0000         0.0001   0.0001     41.500       sfa23p
+                           log-odds per SD  odds ratio
+F1TUFEPC                             -2.19        0.11
+TUITFEES22_23                        -1.89        0.15
+F1SYSTYP_2.0                         -1.45        0.23
+F1PGGCPC                             -1.32        0.27
+UNDUP                                 0.93        2.53
+SALTOTL                               0.74        2.10
+BACRATIO                              0.57        1.76
+missingindicator_F1SWPBSP            -0.55        0.58
+PCTE12WH                              0.55        1.73
+F1INSUFT                             -0.54        0.58
+VET2_0.0                             -0.51        0.60
+UAGRNTP                              -0.50        0.61
+F1ACSPFT                              0.44        1.56
+NONCRDT4_0.0                         -0.36        0.70
+F1INVRPC                             -0.31        0.73
+|--- F1GVGCPC <= 11.50
+|   |--- F1GVGCPC <= 8.50
+|   |   |--- TUITFEES22_23 <= 16021.00
+|   |   |   |--- F1GVGCPC <= 2.50
+|   |   |   |   |--- class: 0
+|   |   |   |--- F1GVGCPC >  2.50
+|   |   |   |   |--- class: 0
+|   |   |--- TUITFEES22_23 >  16021.00
+|   |   |   |--- F1TUFEPC <= 10.50
+|   |   |   |   |--- class: 0
+|   |   |   |--- F1TUFEPC >  10.50
+|   |   |   |   |--- truncated branch of depth 2
+|   |--- F1GVGCPC >  8.50
+|   |   |--- TUITFEES22_23 <= 14618.00
+|   |   |   |--- class: 1
+|   |   |--- TUITFEES22_23 >  14618.00
+|   |   |   |--- class: 0
+|--- F1GVGCPC >  11.50
+|   |--- TUITFEES22_23 <= 16330.50
+|   |   |--- UNDUP <= 1621.50
+|   |   |   |--- F1SWPBSP <= 35.50
+|   |   |   |   |--- truncated branch of depth 2
+|   |   |   |--- F1SWPBSP >  35.50
+|   |   |   |   |--- class: 1
+|   |   |--- UNDUP >  1621.50
+|   |   |   |--- PELLRATIO <= 0.79
+|   |   |   |   |--- truncated branch of depth 2
+|   |   |   |--- PELLRATIO >  0.79
+|   |   |   |   |--- class: 1
+|   |--- TUITFEES22_23 >  16330.50
+|   |   |--- SFTEINST <= 298.00
+|   |   |   |--- class: 0
+|   |   |--- SFTEINST >  298.00
+|   |   |   |--- class: 0
+                        CV AUC  Train AUC  Test AUC  Accuracy  Balanced acc  Sensitivity (public)  Specificity (private)  Log loss
+L1 logistic (no money)   0.985      0.999     0.982     0.952         0.944                 0.918                  0.969     0.161
+Tree (no money)          0.934      0.964     0.937     0.885         0.879                 0.861                  0.896     0.550
+XGBoost (no money)       0.988      0.998     0.984     0.942         0.928                 0.886                  0.971     0.151
+          XGB (no money) importance
+F1SYSTYP                     0.0194
+SALTOTL                      0.0133
+VET1                         0.0049
+UNDUP                        0.0040
+ANYAIDP                      0.0023
+UAGRNTP                      0.0019
+STUSRV8                      0.0018
+SFTEINST                     0.0014
+CBSATYPE                     0.0013
+BACRATIO                     0.0012
+>>> 
+NOTE: PROCEDURE PYTHON used (Total process time):
+      real time           10:53.96
+      cpu time            1.01 seconds
+      
+474  
+475  
+476  /* region: Generated postamble */
+477  /* Error recovery */
+478  %studio_error_recovery;
+479  /* Close ODS destinations */
+480  &graphterm; ;*';*";*/;run;quit;
+481  quit;run;
+482  ods html5 (id=web) close;
+483  ods listing close;
+484  %if %sysfunc(fileref(_gsfname)) lt 0 %then %do;
+485      filename _gsfname clear;
+NOTE: Fileref _GSFNAME has been deassigned.
+486  %end;
+487  %studio_capture_custom_output;
+488  /* endregion */
+489  
